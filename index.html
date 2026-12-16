@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMMY JAMB 2027</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  color: #172033;
+}
+header {
+  background: #073b70;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+.container {
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 15px;
+}
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0002;
+}
+button {
+  padding: 13px;
+  border: none;
+  border-radius: 7px;
+  background: #0759a5;
+  color: white;
+  font-size: 16px;
+  margin: 5px;
+}
+.option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #e8eef6;
+  color: #172033;
+}
+.option.selected {
+  background: #0759a5;
+  color: white;
+}
+#timer {
+  color: #c62828;
+  font-weight: bold;
+}
+.numbers button {
+  padding: 10px;
+  min-width: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>EMMY JAMB 2027</h1>
+<p>Computer Based Test Practice</p>
+</header>
+
+<div class="container">
+<div class="card" id="welcome">
+<h2>Welcome to EMMY JAMB</h2>
+<p>Subject: Physics</p>
+<p>Questions: 15</p>
+<p>Duration: 15 minutes</p>
+<button onclick="startExam()">START EXAMINATION</button>
+</div>
+
+<div class="card" id="exam" hidden>
+<p>Time remaining: <span id="timer">15:00</span></p>
+<p id="progress"></p>
+<h3 id="question"></h3>
+<div id="options"></div>
+<div>
+<button onclick="previous()">Previous</button>
+<button onclick="next()">Next</button>
+</div>
+<h4>Question Navigation</h4>
+<div class="numbers" id="numbers"></div>
+<button onclick="submitExam()">SUBMIT EXAM</button>
+</div>
+
+<div class="card" id="result" hidden>
+<h2>Examination Result</h2>
+<h1 id="score"></h1>
+<p id="remark"></p>
+<button onclick="location.reload()">TRY AGAIN</button>
+</div>
+</div>
+
+<script>
+const questions = [
+["What is the SI unit of force?",["Joule","Newton","Watt","Pascal"],1],
+["Which instrument measures electric current?",["Voltmeter","Ammeter","Barometer","Thermometer"],1],
+["What is the speed of light approximately?",["3 × 10⁸ m/s","300 m/s","1500 m/s","30 m/s"],0],
+["Which law is expressed as F = ma?",["Newton's first law","Newton's second law","Newton's third law","Law of gravitation"],1],
+["Sound cannot travel through?",["Water","Air","Vacuum","Steel"],2],
+["What is the SI unit of power?",["Joule","Watt","Newton","Ohm"],1],
+["The acceleration due to gravity is approximately?",["5.8 m/s²","9.8 m/s²","15 m/s²","20 m/s²"],1],
+["Which of these is a vector quantity?",["Mass","Time","Velocity","Temperature"],2],
+["The unit of electrical resistance is?",["Ampere","Volt","Ohm","Watt"],2],
+["Which mirror is commonly used in vehicle rear-view mirrors?",["Plane","Convex","Concave","Cylindrical"],1],
+["What is the formula for density?",["Mass × Volume","Mass / Volume","Volume / Mass","Mass + Volume"],1],
+["Which colour has the longest wavelength in visible light?",["Violet","Blue","Green","Red"],3],
+["What is the SI unit of momentum?",["kg m/s","Newton","Joule","Watt"],0],
+["Which device converts electrical energy into mechanical energy?",["Generator","Electric motor","Transformer","Cell"],1],
+["What is the formula for Ohm's law?",["V = IR","P = IV","F = ma","W = mg"],0]
+];
+
+let current = 0;
+let answers = Array(questions.length).fill(-1);
+let time = 900;
+let clock;
+
+function startExam() {
+ document.getElementById("welcome").hidden = true;
+ document.getElementById("exam").hidden = false;
+ showQuestion();
+ clock = setInterval(() => {
+   time--;
+   let m = Math.floor(time/60);
+   let s = time%60;
+   document.getElementById("timer").textContent =
+     m+":"+String(s).padStart(2,"0");
+   if(time <= 0) submitExam();
+ },1000);
+}
+
+function showQuestion() {
+ let q = questions[current];
+ document.getElementById("progress").textContent =
+   "Question "+(current+1)+" of "+questions.length;
+ document.getElementById("question").textContent = q[0];
+
+ let area = document.getElementById("options");
+ area.innerHTML = "";
+
+ q[1].forEach((option,i) => {
+   let b = document.createElement("button");
+   b.className = "option";
+   b.textContent = String.fromCharCode(65+i)+". "+option;
+   if(answers[current] === i) b.classList.add("selected");
+   b.onclick = () => {
+     answers[current] = i;
+     showQuestion();
+   };
+   area.appendChild(b);
+ });
+
+ let nums = document.getElementById("numbers");
+ nums.innerHTML = "";
+ questions.forEach((q,i) => {
+   let b = document.createElement("button");
+   b.textContent = i+1;
+   b.style.background = answers[i] >= 0 ? "#16834a" : "#0759a5";
+   b.onclick = () => {current=i;showQuestion();};
+   nums.appendChild(b);
+ });
+}
+
+function next() {
+ if(current < questions.length-1) current++;
+ showQuestion();
+}
+
+function previous() {
+ if(current > 0) current--;
+ showQuestion();
+}
+
+function submitExam() {
+ clearInterval(clock);
+ let score = 0;
+ questions.forEach((q,i) => {
+   if(answers[i] === q[2]) score++;
+ });
+ document.getElementById("exam").hidden = true;
+ document.getElementById("result").hidden = false;
+ document.getElementById("score").textContent =
+   score+" / "+questions.length;
+ document.getElementById("remark").textContent =
+   "You answered "+answers.filter(a=>a>=0).length+
+   " questions. Well done!";
+}
+</script>
+
+</body>
+  </html>
